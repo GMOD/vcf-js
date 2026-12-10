@@ -65,7 +65,9 @@ the first nine columns, parsed as the example shows.
 
 The parser types the INFO and FORMAT values from the header metadata. Values
 come back as arrays unless `Type=Flag`, where they are `true`. A `.` inside a
-value becomes `undefined`, and the parser percent-decodes `%XX` escapes.
+value becomes `undefined`, and the parser percent-decodes `%XX` escapes in
+String values. Float values read htslib's `inf` and `-inf` as `Infinity` and
+`-Infinity`.
 
 `JSON.stringify(variant)` serializes the columns above and leaves out the sample
 data, because `toJSON()` returns an object of just those nine column fields.
@@ -78,7 +80,8 @@ sample columns' bounds within it), `rest` (a getter that slices them out), and
 
 Returns every FORMAT field of every sample, keyed by sample name then FORMAT
 key. Values are numeric where the header declares a numeric `Type`, and `.` and
-empty values become `undefined`.
+empty values become `undefined`, as do the trailing fields a sample may drop
+(GATK's `./.` under `GT:AD:DP`), so every sample carries every FORMAT key.
 
 `SAMPLES()` re-parses on every call and costs an object plus an array per
 sample, so call it once and keep the result. Prefer `processFormatFields` when
