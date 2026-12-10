@@ -19,13 +19,15 @@ function collect(line: string, samples: string[], keys: string[]) {
   const variant = makeParser(samples).parseLine(line)
   const out: Record<string, string | undefined>[] = []
   variant.processFormatFields(keys, (str, ranges, idx) => {
-    const rec: Record<string, string | undefined> = {}
-    for (let k = 0; k < keys.length; k++) {
-      const s = ranges[k * 2]!
-      const e = ranges[k * 2 + 1]!
-      rec[keys[k]!] = s === -1 ? undefined : str.slice(s, e)
-    }
-    out[idx] = rec
+    out[idx] = Object.fromEntries(
+      keys.map((key, k) => {
+        const start = ranges[k * 2]
+        return [
+          key,
+          start === -1 ? undefined : str.slice(start, ranges[k * 2 + 1]),
+        ]
+      }),
+    )
   })
   return out
 }

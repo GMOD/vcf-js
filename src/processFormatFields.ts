@@ -70,8 +70,8 @@ export function processFormatFields(
   }
   const cols = new Int32Array(numKeys)
   let maxCol = -1
-  for (let k = 0; k < numKeys; k++) {
-    const col = formatColumnIndex(format, keys[k]!)
+  for (const [k, key] of keys.entries()) {
+    const col = formatColumnIndex(format, key)
     cols[k] = col
     if (col > maxCol) {
       maxCol = col

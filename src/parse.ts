@@ -4,8 +4,6 @@ import vcfReserved from './vcfReserved.ts'
 
 import type { MetaField, MetaMap } from './parseInfo.ts'
 
-export { Variant } from './Variant.ts'
-
 type Metadata = Record<string, MetaMap | MetaField | string | undefined>
 
 const VCF_COLUMNS = [
