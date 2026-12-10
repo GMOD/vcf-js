@@ -306,7 +306,8 @@ function ploidyFromGenotype(gt: SampleValue) {
   let ploidy: number | undefined
   if (typeof value === 'string' && value.length > 0) {
     ploidy = 1
-    for (let i = 0; i < value.length; i++) {
+    // from 1, since VCF 4.4 lets a GT open with a phasing marker, as in |0/1
+    for (let i = 1; i < value.length; i++) {
       const c = value.charCodeAt(i)
       if (c === SLASH || c === PIPE) {
         ploidy++

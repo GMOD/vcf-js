@@ -485,3 +485,19 @@ test('an unambiguous local count wins over the GT ploidy', () => {
   )
   expect(variant.SAMPLES().S1!.PL).toHaveLength(15)
 })
+
+test('a VCF 4.4 leading phase marker does not count toward GT ploidy', () => {
+  const parser = new VCF({
+    header: [
+      '##fileformat=VCFv4.5',
+      '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">',
+      '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tHAP\tDIP',
+    ].join('\n'),
+  })
+  const variant = parser.parseLine(
+    '1\t100\t.\tG\tA,C,T,<*>\t.\t.\t.\tGT:LAA:LAD:LPL\t|0:.:30:0\t/0|0:.:30:0',
+  )
+  const samples = variant.SAMPLES()
+  expect(samples.HAP!.PL).toHaveLength(5)
+  expect(samples.DIP!.PL).toHaveLength(15)
+})
