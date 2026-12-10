@@ -446,3 +446,29 @@ test('SAMPLES percent-decodes String FORMAT values', () => {
     s2: { GT: ['0/0'], NOTE: ['x,y', 'z'] },
   })
 })
+
+// Header keys come from the file; JBrowse parses headers from user-supplied URLs
+test('header lines named after Object.prototype members stay inside the parser', () => {
+  const realKeys = Object.keys
+  const parser = new VCF({
+    header: [
+      '##fileformat=VCFv4.3',
+      '##constructor=<ID=keys,Description="x">',
+      '##__proto__=<ID=polluted,Description="x">',
+      '##INFO=<ID=__proto__,Number=1,Type=Integer,Description="x">',
+      '##INFO=<ID=DP,Number=1,Type=Integer,Description="x">',
+      '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO',
+    ].join('\n'),
+  })
+  expect(Object.keys).toBe(realKeys)
+  expect(Object.prototype).not.toHaveProperty('polluted')
+  expect(parser.getMetadata('constructor', 'keys')).toEqual({
+    Description: 'x',
+  })
+  expect(parser.getMetadata('INFO', '__proto__')).toMatchObject({
+    Type: 'Integer',
+  })
+  expect(parser.parseLine('1\t1\t.\tA\tT\t.\t.\tDP=3').INFO).toEqual({
+    DP: [3],
+  })
+})

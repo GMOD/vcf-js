@@ -1,3 +1,4 @@
+import { nullProtoRecord } from './nullProtoRecord.ts'
 import { processGenotypes } from './processGenotypes.ts'
 
 export function parseGenotypesOnly(
@@ -7,8 +8,7 @@ export function parseGenotypesOnly(
   from = 0,
   to = prerest.length,
 ) {
-  const genotypes: Record<string, string> = {}
-  Object.setPrototypeOf(genotypes, null)
+  const genotypes = nullProtoRecord<string>()
   processGenotypes(
     format,
     prerest,

@@ -34,9 +34,11 @@ export function parseValue(
   isNumber: boolean | undefined,
   decode: boolean,
 ) {
+  // decode is decided once per line; the per-value check keeps one encoded
+  // value from sending every other value through decodeURIComponent
   return isNumber
     ? parseNumber(val)
-    : decode
+    : decode && val.includes('%')
       ? decodeURIComponentNoThrow(val)
       : val
 }

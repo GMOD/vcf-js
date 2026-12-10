@@ -1,4 +1,5 @@
 import { Variant } from './Variant.ts'
+import { nullProtoRecord } from './nullProtoRecord.ts'
 import { parseStructuredMetaVal } from './parseMetaString.ts'
 import vcfReserved from './vcfReserved.ts'
 
@@ -23,7 +24,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export default class VCFParser {
   private metadata: Metadata
-  private sections: Record<string, MetaMap>
+  private sections: Map<string, MetaMap>
   private infoMeta: MetaMap
   private formatMeta: MetaMap
   public strict: boolean
@@ -40,15 +41,15 @@ export default class VCFParser {
 
     this.strict = strict
     const reserved = vcfReserved()
-    this.infoMeta = reserved.InfoFields
-    this.formatMeta = reserved.GenotypeFields
-    this.sections = {
-      INFO: this.infoMeta,
-      FORMAT: this.formatMeta,
-      ALT: reserved.AltTypes,
-      FILTER: reserved.FilterTypes,
-    }
-    this.metadata = { ...this.sections }
+    this.infoMeta = nullProtoRecord(reserved.InfoFields)
+    this.formatMeta = nullProtoRecord(reserved.GenotypeFields)
+    this.sections = new Map([
+      ['INFO', this.infoMeta],
+      ['FORMAT', this.formatMeta],
+      ['ALT', nullProtoRecord(reserved.AltTypes)],
+      ['FILTER', nullProtoRecord(reserved.FilterTypes)],
+    ])
+    this.metadata = nullProtoRecord(Object.fromEntries(this.sections))
 
     let lastLine: string | undefined
     for (const line of headerLines) {
@@ -86,9 +87,9 @@ export default class VCFParser {
       const [id, keyVals] = parseStructuredMetaVal(metaVal)
       if (typeof id === 'string') {
         // ##INFO=<ID=AF_ESP,...>
-        const section = this.sections[r] ?? {}
+        const section = this.sections.get(r) ?? nullProtoRecord<MetaField>()
         section[id] = keyVals
-        this.sections[r] = section
+        this.sections.set(r, section)
         this.metadata[r] = section
       } else {
         // ##ID=<Description="ClinVar Variation ID">
