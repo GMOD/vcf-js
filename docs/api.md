@@ -36,7 +36,9 @@ parser.getMetadata('INFO', 'DP', 'Number')
 
 With no arguments, `getMetadata` returns all of it. Fields reserved by the
 [VCF spec](https://samtools.github.io/hts-specs/VCFv4.3.pdf) are present even
-when the header doesn't define them.
+when the header doesn't define them. A key repeated without an `ID`, such as
+`##bcftools_viewCommand` or a VCF 4.2 `##PEDIGREE`, keeps only its last line;
+read every line from the raw header text.
 
 ## `Variant`
 
