@@ -175,6 +175,10 @@ export class Variant {
             }
           }
         }
+        // the spec lets a sample drop trailing fields, as GATK's './.' does
+        for (; colIdx < numKeys; colIdx++) {
+          sampleData[formatKeys[colIdx] ?? ''] = undefined
+        }
         if (localFields) {
           applyLocalAlleleFields(sampleData, localFields)
         }

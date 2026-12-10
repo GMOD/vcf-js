@@ -418,6 +418,19 @@ test('SAMPLES and QUAL read htslib infinities as Infinity', () => {
   expect(variant.SAMPLES()).toEqual({ s1: { SB: [Infinity, -Infinity] } })
 })
 
+test('SAMPLES reports FORMAT keys a sample dropped from the end as missing', () => {
+  const parser = new VCF({
+    header: '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts1\ts2\ts3',
+  })
+  const variant = parser.parseLine(
+    '1\t1\t.\tA\tT\t.\t.\t.\tGT:AD:DP\t0/1:3,4:7\t./.\t.',
+  )
+  const samples = variant.SAMPLES()
+  expect(Object.keys(samples.s2!)).toEqual(['GT', 'AD', 'DP'])
+  expect(Object.keys(samples.s3!)).toEqual(['GT', 'AD', 'DP'])
+  expect(samples.s2).toEqual({ GT: ['./.'], AD: undefined, DP: undefined })
+})
+
 test('SAMPLES percent-decodes String FORMAT values', () => {
   const parser = new VCF({
     header: [
