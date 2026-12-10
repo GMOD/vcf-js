@@ -4,7 +4,7 @@ import {
   localAlleleFields,
 } from './localAlleles.ts'
 import { parseGenotypesOnly } from './parseGenotypesOnly.ts'
-import { parseInfo } from './parseInfo.ts'
+import { parseInfo, parseNumber, parseValue } from './parseInfo.ts'
 import { processFormatFields } from './processFormatFields.ts'
 import { processGenotypes } from './processGenotypes.ts'
 
@@ -90,7 +90,8 @@ export class Variant {
     this.ID = ID === '.' ? undefined : ID?.split(';')
     this.REF = REF
     this.ALT = ALT === '.' ? undefined : ALT?.split(',')
-    this.QUAL = QUAL === undefined || QUAL === '.' ? undefined : +QUAL
+    this.QUAL =
+      QUAL === undefined || QUAL === '.' ? undefined : parseNumber(QUAL)
     this.FILTER = filter?.length === 1 && filter[0] === 'PASS' ? 'PASS' : filter
     this.INFO =
       fields[7] === undefined || fields[7] === '.'
@@ -131,6 +132,7 @@ export class Variant {
       const localFields = hasLocalAlleleFields(formatKeys)
         ? localAlleleFields(formatKeys, this.ALT?.length ?? 0)
         : undefined
+      const hasDecode = this.line.includes('%', this.restStart)
       const numKeys = formatKeys.length
       const samplesLen = this.sampleNames.length
       for (let i = 0; i < samplesLen; i++) {
@@ -151,7 +153,7 @@ export class Variant {
             } else if (!val.includes(',')) {
               // single-valued fields are the common case, and skipping split()
               // here is the bulk of this method's cost
-              sampleData[key] = [isNum ? +val : val]
+              sampleData[key] = [parseValue(val, isNum, hasDecode)]
             } else {
               const items = val.split(',')
               const itemsLen = items.length
@@ -159,7 +161,9 @@ export class Variant {
               for (let k = 0; k < itemsLen; k++) {
                 const ent = items[k] ?? ''
                 result.push(
-                  ent === '.' || ent === '' ? undefined : isNum ? +ent : ent,
+                  ent === '.' || ent === ''
+                    ? undefined
+                    : parseValue(ent, isNum, hasDecode),
                 )
               }
               sampleData[key] = result

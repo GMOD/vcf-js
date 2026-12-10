@@ -13,6 +13,34 @@ function decodeURIComponentNoThrow(uri: string) {
   }
 }
 
+// htslib writes non-finite floats with printf's %g, as inf and -inf, and the
+// spec allows INF and INFINITY in any case
+const INFINITIES = new Map([
+  ['inf', Infinity],
+  ['+inf', Infinity],
+  ['-inf', -Infinity],
+  ['infinity', Infinity],
+  ['+infinity', Infinity],
+  ['-infinity', -Infinity],
+])
+
+export function parseNumber(str: string) {
+  const n = +str
+  return Number.isNaN(n) ? (INFINITIES.get(str.toLowerCase()) ?? n) : n
+}
+
+export function parseValue(
+  val: string,
+  isNumber: boolean | undefined,
+  decode: boolean,
+) {
+  return isNumber
+    ? parseNumber(val)
+    : decode
+      ? decodeURIComponentNoThrow(val)
+      : val
+}
+
 export type InfoValue = true | (string | number | undefined)[]
 
 export function parseInfo(
@@ -47,8 +75,7 @@ export function parseInfo(
         if (v === '.' || v === '') {
           items.push(undefined)
         } else {
-          const w = hasDecode ? decodeURIComponentNoThrow(v) : v
-          items.push(isNumber ? Number(w) : w)
+          items.push(parseValue(v, isNumber, hasDecode))
         }
       }
       result[key] = items

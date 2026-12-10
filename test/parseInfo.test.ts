@@ -69,3 +69,9 @@ test('multiple pairs separated by semicolons', () => {
     NS: ['foo'],
   })
 })
+
+test('htslib infinities in Float fields are read as Infinity, not NaN', () => {
+  expect(parseInfo('AF=inf,-inf,Inf,+INF,INFINITY,nan', meta)).toEqual({
+    AF: [Infinity, -Infinity, Infinity, Infinity, Infinity, NaN],
+  })
+})

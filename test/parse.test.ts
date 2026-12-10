@@ -405,3 +405,31 @@ test('trailing line terminators do not leak into INFO when no samples', () => {
     expect(VCFParser.parseLine(line + terminator).INFO.SVTYPE).toEqual(['BND'])
   }
 })
+
+test('SAMPLES and QUAL read htslib infinities as Infinity', () => {
+  const parser = new VCF({
+    header: [
+      '##FORMAT=<ID=SB,Number=2,Type=Float,Description="Strand bias">',
+      '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts1',
+    ].join('\n'),
+  })
+  const variant = parser.parseLine('1\t1\t.\tA\tT\tinf\t.\t.\tSB\tinf,-inf')
+  expect(variant.QUAL).toBe(Infinity)
+  expect(variant.SAMPLES()).toEqual({ s1: { SB: [Infinity, -Infinity] } })
+})
+
+test('SAMPLES percent-decodes String FORMAT values', () => {
+  const parser = new VCF({
+    header: [
+      '##FORMAT=<ID=NOTE,Number=.,Type=String,Description="Free text">',
+      '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts1\ts2',
+    ].join('\n'),
+  })
+  const variant = parser.parseLine(
+    '1\t1\t.\tA\tT\t.\t.\t.\tGT:NOTE\t0/1:a%3Ab\t0/0:x%2Cy,z',
+  )
+  expect(variant.SAMPLES()).toEqual({
+    s1: { GT: ['0/1'], NOTE: ['a:b'] },
+    s2: { GT: ['0/0'], NOTE: ['x,y', 'z'] },
+  })
+})
