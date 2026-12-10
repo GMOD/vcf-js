@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs'
 
-import { expect, test } from 'vitest'
+import { assert, expect, test } from 'vitest'
 
 import VCF, { Variant, parseBreakend } from '../src/index.ts'
 
 const readVcf = (file: string) => {
   const f = readFileSync(file, 'utf8')
   const lines = f.split('\n')
-  const header = [] as string[]
-  const rest = [] as string[]
+  const header: string[] = []
+  const rest: string[] = []
   for (const line of lines) {
     if (line.startsWith('#')) {
       header.push(line)
@@ -20,6 +20,10 @@ const readVcf = (file: string) => {
     header: header.join('\n'),
     lines: rest,
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 function makeParser() {
@@ -201,7 +205,8 @@ test('reserved INFO fields parse with their spec types when the header omits the
 test('editing one parser metadata leaves other parsers alone', () => {
   const header = '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO'
   const first = new VCF({ header })
-  const dp = first.getMetadata('INFO', 'DP') as Record<string, unknown>
+  const dp = first.getMetadata('INFO', 'DP')
+  assert(isRecord(dp))
   dp.Type = 'String'
   const second = new VCF({ header })
   expect(second.parseLine('1\t1\t.\tA\tT\t.\t.\tDP=5').INFO).toEqual({
@@ -278,7 +283,7 @@ test('sample to genotype information', () => {
   const VCFParser = new VCF({
     header,
   })
-  const metadata = VCFParser.getMetadata() as Record<string, unknown>
+  const metadata = VCFParser.getMetadata()
   expect(metadata.META).toMatchSnapshot()
   expect(metadata.SAMPLES).toMatchSnapshot()
 })
@@ -340,17 +345,12 @@ test('Variant serializes without methods', () => {
   const variant = VCFParser.parseLine(
     '20\t14370\trs6054257\tG\tA\t29\tPASS\tNS=3;DP=14;AF=0.5;DB;H2\tGT:GQ:DP:HQ\t0|0:48:1:51,51\t1|0:48:8:51,51\t1/1:43:5:.,.',
   )
-  const serialized = JSON.parse(JSON.stringify(variant)) as Record<
-    string,
-    unknown
-  >
+  const serialized: unknown = JSON.parse(JSON.stringify(variant))
 
-  expect(serialized.SAMPLES).toBeUndefined()
-  expect(serialized.GENOTYPES).toBeUndefined()
-  expect(serialized.processGenotypes).toBeUndefined()
-
-  expect(serialized.CHROM).toBe('20')
-  expect(serialized.POS).toBe(14370)
+  expect(serialized).not.toHaveProperty('SAMPLES')
+  expect(serialized).not.toHaveProperty('GENOTYPES')
+  expect(serialized).not.toHaveProperty('processGenotypes')
+  expect(serialized).toMatchObject({ CHROM: '20', POS: 14370 })
 })
 
 test('processGenotypes method works correctly', () => {

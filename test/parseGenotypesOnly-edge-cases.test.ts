@@ -120,12 +120,7 @@ test('haploid genotypes - many samples', () => {
   const gts = Array.from({ length: 50 }, (_, i) => String(i % 2))
   const result = parseGenotypesOnly('GT', gts.join('\t'), samples)
 
-  const expected = {} as Record<string, string>
-  for (const [i, s] of samples.entries()) {
-    expected[s] = gts[i]!
-  }
-
-  expect(result).toEqual(expected)
+  expect(result).toEqual(Object.fromEntries(samples.map((s, i) => [s, gts[i]])))
 })
 
 test('haploid genotypes - ending without tab', () => {
@@ -368,12 +363,7 @@ test('large scale mixed ploidy', () => {
   ]
   const result = parseGenotypesOnly('GT', gts.join('\t'), samples)
 
-  const expected = {} as Record<string, string>
-  for (const [i, s] of samples.entries()) {
-    expected[s] = gts[i]!
-  }
-
-  expect(result).toEqual(expected)
+  expect(result).toEqual(Object.fromEntries(samples.map((s, i) => [s, gts[i]])))
 })
 
 test('very long polyploid genotypes', () => {

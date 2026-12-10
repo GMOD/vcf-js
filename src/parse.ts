@@ -25,6 +25,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export default class VCFParser {
   private metadata: Metadata
+  private sections: Record<string, MetaMap>
+  private infoMeta: MetaMap
+  private formatMeta: MetaMap
   public strict: boolean
   public samples: string[]
 
@@ -39,12 +42,15 @@ export default class VCFParser {
 
     this.strict = strict
     const reserved = vcfReserved()
-    this.metadata = {
-      INFO: reserved.InfoFields,
-      FORMAT: reserved.GenotypeFields,
+    this.infoMeta = reserved.InfoFields
+    this.formatMeta = reserved.GenotypeFields
+    this.sections = {
+      INFO: this.infoMeta,
+      FORMAT: this.formatMeta,
       ALT: reserved.AltTypes,
       FILTER: reserved.FilterTypes,
     }
+    this.metadata = { ...this.sections }
 
     let lastLine: string | undefined
     for (const line of headerLines) {
@@ -79,13 +85,12 @@ export default class VCFParser {
     const r = match[1] ?? ''
     const metaVal = match[2]
     if (metaVal?.startsWith('<')) {
-      const existing = this.metadata[r]
-      const section: MetaMap =
-        existing && typeof existing === 'object' ? (existing as MetaMap) : {}
       const [id, keyVals] = parseStructuredMetaVal(metaVal)
       if (typeof id === 'string') {
         // ##INFO=<ID=AF_ESP,...>
+        const section = this.sections[r] ?? {}
         section[id] = keyVals
+        this.sections[r] = section
         this.metadata[r] = section
       } else {
         // ##ID=<Description="ClinVar Variation ID">
@@ -111,8 +116,8 @@ export default class VCFParser {
   parseLine(line: string) {
     return new Variant(
       line,
-      this.metadata.INFO as MetaMap,
-      this.metadata.FORMAT as MetaMap,
+      this.infoMeta,
+      this.formatMeta,
       this.samples,
       this.strict,
     )

@@ -7,7 +7,7 @@ import type { Breakend } from '../src/index.ts'
 describe('testBreakend', () => {
   it('can parse breakends', () => {
     // Breakends from https://samtools.github.io/hts-specs/VCFv4.3.pdf
-    const breakendsAndParsed = [
+    const breakendsAndParsed: [string, Breakend][] = [
       [
         'G]17:198982]',
         {
@@ -62,7 +62,7 @@ describe('testBreakend', () => {
           MateDirection: 'right',
         },
       ],
-    ] as [string, Breakend][]
+    ]
     for (const [breakend, parsedBreakend] of breakendsAndParsed) {
       expect(parseBreakend(breakend)).toEqual(parsedBreakend)
     }
@@ -70,7 +70,7 @@ describe('testBreakend', () => {
 
   it('parses telomeric breakends (VCFv4.5 section 5.4.5)', () => {
     // virtual telomeric breakends use positions 0 and N+1
-    const telomeresAndParsed = [
+    const telomeresAndParsed: [string, Breakend][] = [
       [
         '.[13:123457[',
         {
@@ -98,7 +98,7 @@ describe('testBreakend', () => {
           MateDirection: 'left',
         },
       ],
-    ] as [string, Breakend][]
+    ]
     for (const [breakend, parsedBreakend] of telomeresAndParsed) {
       expect(parseBreakend(breakend)).toEqual(parsedBreakend)
     }
@@ -110,7 +110,7 @@ describe('testBreakend', () => {
     // base, and Replacement carries the whole of it. A parser that assumes a
     // single base drops these records entirely, and callers emit them
     // constantly: 28 of the 66 BND records in COLO829's nanomonsv VCF.
-    const insertedAndParsed = [
+    const insertedAndParsed: [string, Breakend][] = [
       // the spec's own example
       [
         ']13:123456]AGTNNNNNCAT',
@@ -150,7 +150,7 @@ describe('testBreakend', () => {
           MateDirection: 'left',
         },
       ],
-    ] as [string, Breakend][]
+    ]
     for (const [breakend, parsedBreakend] of insertedAndParsed) {
       expect(parseBreakend(breakend)).toEqual(parsedBreakend)
     }
@@ -158,7 +158,7 @@ describe('testBreakend', () => {
 
   it('parses assembly-contig mate positions (VCFv4.5 section 5.4.2)', () => {
     // mate position can be a contig in the assembly file: <ctg1>:pos
-    const contigsAndParsed = [
+    const contigsAndParsed: [string, Breakend][] = [
       [
         'C[<ctg1>:1[',
         {
@@ -177,7 +177,7 @@ describe('testBreakend', () => {
           MateDirection: 'left',
         },
       ],
-    ] as [string, Breakend][]
+    ]
     for (const [breakend, parsedBreakend] of contigsAndParsed) {
       expect(parseBreakend(breakend)).toEqual(parsedBreakend)
     }

@@ -23,8 +23,8 @@ import type { SampleData } from '../src/index.ts'
 
 const readVcf = (file: string) => {
   const f = readFileSync(file, 'utf8')
-  const header = [] as string[]
-  const lines = [] as string[]
+  const header: string[] = []
+  const lines: string[] = []
   for (const line of f.split('\n')) {
     if (line.startsWith('#')) {
       header.push(line)

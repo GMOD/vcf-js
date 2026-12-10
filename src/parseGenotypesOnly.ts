@@ -7,7 +7,8 @@ export function parseGenotypesOnly(
   from = 0,
   to = prerest.length,
 ) {
-  const genotypes = Object.create(null) as Record<string, string>
+  const genotypes: Record<string, string> = {}
+  Object.setPrototypeOf(genotypes, null)
   processGenotypes(
     format,
     prerest,
