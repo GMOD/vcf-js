@@ -1,3 +1,32 @@
+## [7.4.1](https://github.com/GMOD/vcf-js/compare/v7.4.0...v7.4.1) (2026-12-10)
+
+### Bug Fixes
+
+- Read htslib infinities as numbers and percent-decode FORMAT strings ([02ff5b6](https://github.com/GMOD/vcf-js/commit/02ff5b682434a079949e3e8bf3e1713edaae138d))
+- Report FORMAT keys a sample dropped from the end as undefined ([a67e94d](https://github.com/GMOD/vcf-js/commit/a67e94d9d894f2264015777d592f6a17600910f9))
+- Don't count a VCF 4.4 leading phase marker toward GT ploidy ([1bb0a86](https://github.com/GMOD/vcf-js/commit/1bb0a8615ea126ddecf87dd4ae9e5b5d0fe479aa))
+- Keep header keys named after Object.prototype members inside the parser ([f187dc2](https://github.com/GMOD/vcf-js/commit/f187dc2ef2f064428588325e01c7f59f2d8c31a4))
+
+### Chores
+
+- Drop the vitest benchmarks ([8ee653a](https://github.com/GMOD/vcf-js/commit/8ee653aa6686e2cfda89b4b1b6e258ac65396754))
+- Drop persisted checkout credentials and the publish job's cache ([b001172](https://github.com/GMOD/vcf-js/commit/b00117220ce8c97aacb313a567f48ab2982e8c90))
+
+### Documentation
+
+- Drop CONTRIBUTING from the README docs list ([8c7a392](https://github.com/GMOD/vcf-js/commit/8c7a392ffc55e9da8013a1ec94e50a769ea175e7))
+- Trusted publishing adds provenance without a --provenance flag ([b87ffaa](https://github.com/GMOD/vcf-js/commit/b87ffaa5e25dae502893816f7698b1aa8f56af45))
+- Note FORMAT decoding, infinities and dropped trailing fields ([4a79bab](https://github.com/GMOD/vcf-js/commit/4a79babc8e7925a1b277c9b1431d762749bcac1f))
+
+### Other Changes
+
+- Bump deps, drop unused dev deps and stale ignores ([8082b48](https://github.com/GMOD/vcf-js/commit/8082b4806b7345433fe81a57b6d0b3b0f9907160))
+
+### Refactoring
+
+- Drop the metadata, null-prototype and test typecasts ([6565ff1](https://github.com/GMOD/vcf-js/commit/6565ff14967b02d6902211cb80970e2f4db70057))
+- Drop parse.ts's unreachable Variant re-export and two non-null assertions ([105e399](https://github.com/GMOD/vcf-js/commit/105e399d91076c5cb900c4278c2d6ea1bbc5b1bd))
+
 ## [7.4.0](https://github.com/GMOD/vcf-js/compare/v7.3.0...v7.4.0) (2026-10-14)
 
 ### Other Changes
