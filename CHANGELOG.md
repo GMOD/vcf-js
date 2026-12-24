@@ -1,3 +1,15 @@
+## [7.5.0](https://github.com/GMOD/vcf-js/compare/v7.4.1...v7.5.0) (2026-12-24)
+
+### Documentation
+
+- GetMetadata keeps the last of a key repeated without an ID ([4f296b6](https://github.com/GMOD/vcf-js/commit/4f296b681bcfe0ec2c02428280ebd783f1819aa3))
+- Npm trust needs --allow-publish and npm 11.15 ([07452b4](https://github.com/GMOD/vcf-js/commit/07452b444a88a05a1b762c94a3df631d9ac80731))
+
+### Performance Improvements
+
+- Recognize a diploid call in processGenotypes without the general loop ([02bb3e8](https://github.com/GMOD/vcf-js/commit/02bb3e8b0531739871007c272717d2953dfad755))
+- Skip the list split for an INFO field of one value ([96b0a59](https://github.com/GMOD/vcf-js/commit/96b0a59e827362f8d15ab26f9f074e17503f51de))
+
 ## [7.4.1](https://github.com/GMOD/vcf-js/compare/v7.4.0...v7.4.1) (2026-12-10)
 
 ### Bug Fixes
