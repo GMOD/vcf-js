@@ -47,6 +47,15 @@ test('dot entries become undefined within arrays', () => {
   })
 })
 
+test('a value alone reads as it does in a list', () => {
+  expect(parseInfo('AF=.;DP=0;NS=.;UNK=5', meta)).toEqual({
+    AF: [undefined],
+    DP: [0],
+    NS: [undefined],
+    UNK: ['5'],
+  })
+})
+
 test('unknown keys are kept as string arrays', () => {
   expect(parseInfo('UNK=foo,bar', meta)).toEqual({
     UNK: ['foo', 'bar'],

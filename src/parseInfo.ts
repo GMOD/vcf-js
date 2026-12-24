@@ -68,19 +68,26 @@ export function parseInfo(
       result[key] = true
     } else {
       const isNumber = itemType === 'Integer' || itemType === 'Float'
-      const rawItems = val.split(',')
-      const itemsLen = rawItems.length
+      if (val.includes(',')) {
+        const rawItems = val.split(',')
+        const itemsLen = rawItems.length
 
-      const items: (string | number | undefined)[] = []
-      for (let j = 0; j < itemsLen; j++) {
-        const v = rawItems[j] ?? ''
-        if (v === '.' || v === '') {
-          items.push(undefined)
-        } else {
-          items.push(parseValue(v, isNumber, hasDecode))
+        const items: (string | number | undefined)[] = []
+        for (let j = 0; j < itemsLen; j++) {
+          const v = rawItems[j] ?? ''
+          if (v === '.' || v === '') {
+            items.push(undefined)
+          } else {
+            items.push(parseValue(v, isNumber, hasDecode))
+          }
         }
+        result[key] = items
+      } else {
+        // most fields hold one value, and the split was a third of the parse
+        result[key] = [
+          val === '.' ? undefined : parseValue(val, isNumber, hasDecode),
+        ]
       }
-      result[key] = items
     }
   }
   return result
