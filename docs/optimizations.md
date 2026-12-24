@@ -104,6 +104,16 @@ reached the same conclusion for its `Uint8Array` scans in
 every hit back to `restEnd`. The clamp is the cost of passing the scans the
 whole line rather than a slice of it.
 
+### A diploid call is recognized in four reads
+
+Nearly every genotype is one character, a separator and one character. Before
+its general loop, `processGenotypes` checks for that shape followed by the
+field's terminator. On 1000 Genomes data that ran **1.5x** faster on GT-only
+records and **1.4x** on `GT:AB:AD:DP:GQ:PGT:PID:PL`, in both orders of a node
+script that loaded the two builds side by side. Anything else, such as a haploid
+call, a two-digit allele or a VCF 4.4 leading phase marker, takes the general
+loop.
+
 ### The parser finds FORMAT columns once, and matches them exactly
 
 The parser works out the column index of GT, or of each key you asked for, once
